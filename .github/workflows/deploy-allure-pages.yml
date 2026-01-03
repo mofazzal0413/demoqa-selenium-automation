@@ -27,10 +27,30 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Debug workspace
+        run: |
+          echo "GITHUB_WORKSPACE=$GITHUB_WORKSPACE"
+          pwd
+          echo "Repo root listing:"
+          ls -la
+          echo "Top-level files and directories:"
+          ls -la | sed -n '1,200p'
+          if [ -d ./allure-results ]; then
+            echo "allure-results exists and has $(find ./allure-results -type f | wc -l) files"
+            find ./allure-results -maxdepth 2 -type f -print | head -n 50
+            echo "Sample listing of ./allure-results:"
+            ls -la ./allure-results | sed -n '1,200p'
+          else
+            echo "allure-results directory DOES NOT exist in repo checkout"
+          fi
+
       - name: Generate Allure report (if results exist)
         id: generate
         run: |
-          if [ ! -d ./allure-results ] || [ -z "$(ls -A ./allure-results)" ]; then
+          echo "Current dir: $(pwd)"
+          echo "Listing ./allure-results (if exists):"
+          ls -la ./allure-results || true
+          if [ ! -d ./allure-results ] || [ -z "$(ls -A ./allure-results 2>/dev/null)" ]; then
             echo "report_exists=false" >> $GITHUB_OUTPUT
             echo "No allure-results/ found, skipping report generation."
             exit 0
